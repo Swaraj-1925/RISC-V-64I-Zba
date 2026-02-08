@@ -1,7 +1,4 @@
-//-----------------------------------------------------------------------------
-// Module: riscv_core_branch_unit
-// Description: Branch Condition Evaluation Unit
-//-----------------------------------------------------------------------------
+// Branch Condition Evaluation Unit
 `default_nettype none
 
 module riscv_core_branch_unit (

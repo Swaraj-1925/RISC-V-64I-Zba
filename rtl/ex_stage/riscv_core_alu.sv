@@ -71,10 +71,6 @@ module riscv_core_alu (
     end
 
     // sign-extend 32-bit result for word operations
-    // important: only standard rv64i word ops (addw, subw, sllw, srlw, sraw) need sign-extension.
-    // zba .uw operations (add.uw, sh*add.uw, slli.uw) produce full 64-bit results and must
-    // not be sign-extended, even though is_word=1. do not add alu_adduw, alu_sh*adduw,
-    // or ALU_SLLIUW to this list - it would incorrectly truncate the result!
     always_comb begin
         if (is_word &&
             (alu_control == ALU_ADD  || alu_control == ALU_SUB ||

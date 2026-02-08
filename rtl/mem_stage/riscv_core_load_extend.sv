@@ -1,7 +1,4 @@
-//-----------------------------------------------------------------------------
-// Module: riscv_core_load_extend
-// Description: Load Data Extension Unit (sign/zero extend based on load type)
-//-----------------------------------------------------------------------------
+// Load Data Extension Unit (sign/zero extend based on load type)
 `default_nettype none
 
 module riscv_core_load_extend (
@@ -31,12 +28,12 @@ module riscv_core_load_extend (
             FUNCT3_HALF:  rdata_ext = {{48{rdata_aligned[15]}}, rdata_aligned[15:0]};  // LH
             FUNCT3_WORD:  rdata_ext = {{32{rdata_aligned[31]}}, rdata_aligned[31:0]};  // LW
             FUNCT3_DWORD: rdata_ext = rdata_aligned;                                    // LD
-            
+
             // Unsigned loads
             FUNCT3_BYTEU: rdata_ext = {56'b0, rdata_aligned[7:0]};   // LBU
             FUNCT3_HALFU: rdata_ext = {48'b0, rdata_aligned[15:0]};  // LHU
             FUNCT3_WORDU: rdata_ext = {32'b0, rdata_aligned[31:0]};  // LWU
-            
+
             default: rdata_ext = rdata_aligned;
         endcase
     end

@@ -1,7 +1,4 @@
-//-----------------------------------------------------------------------------
-// Module: riscv_core_if_id_reg
-// Description: IF/ID Pipeline Register
-//-----------------------------------------------------------------------------
+// IF/ID Pipeline Register
 `default_nettype none
 
 module riscv_core_if_id_reg (
@@ -9,12 +6,12 @@ module riscv_core_if_id_reg (
     input  wire         rst_n,
     input  wire         stall,
     input  wire         flush,
-    
+
     // IF stage inputs
     input  wire [63:0]  pc_if,
     input  wire [63:0]  pc_plus4_if,
     input  wire [31:0]  instr_if,
-    
+
     // ID stage outputs
     output logic [63:0] pc_id,
     output logic [63:0] pc_plus4_id,

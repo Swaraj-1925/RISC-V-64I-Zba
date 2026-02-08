@@ -1,13 +1,10 @@
-//-----------------------------------------------------------------------------
-// Module: riscv_core_mem_wb_reg
-// Description: MEM/WB Pipeline Register
-//-----------------------------------------------------------------------------
+// MEM/WB Pipeline Register
 `default_nettype none
 
 module riscv_core_mem_wb_reg (
     input  wire         clk,
     input  wire         rst_n,
-    
+
     // MEM stage inputs
     input  wire [63:0]  pc_plus4_mem,
     input  wire [63:0]  alu_result_mem,
@@ -15,7 +12,7 @@ module riscv_core_mem_wb_reg (
     input  wire [4:0]   rd_addr_mem,
     input  wire         reg_write_mem,
     input  wire [1:0]   result_src_mem,
-    
+
     // WB stage outputs
     output logic [63:0] pc_plus4_wb,
     output logic [63:0] alu_result_wb,

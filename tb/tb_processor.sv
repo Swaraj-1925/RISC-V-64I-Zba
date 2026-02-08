@@ -1,22 +1,15 @@
-//-----------------------------------------------------------------------------
-// Testbench: tb_processor
-// Description: Comprehensive testbench for RV64I-Zba processor
-//-----------------------------------------------------------------------------
+// Comprehensive testbench for RV64I-Zba processor
 `timescale 1ns/1ps
 
 module tb_processor;
 
-    //=========================================================================
     // Parameters
-    //=========================================================================
     parameter CLK_PERIOD = 10;  // 100 MHz clock
     parameter IMEM_SIZE = 1024; // 4KB instruction memory
     parameter DMEM_SIZE = 4096; // Byte-addressable data memory
     parameter MAX_CYCLES = 5000; // Maximum simulation cycles
 
-    //=========================================================================
     // Signals
-    //=========================================================================
     logic clk;
     logic rst_n;
 
@@ -41,9 +34,7 @@ module tb_processor;
     int loop_count;
     logic test_done;
 
-    //=========================================================================
     // DUT Instantiation
-    //=========================================================================
     riscv_core_top dut (
         .clk        (clk),
         .rst_n      (rst_n),
@@ -56,17 +47,13 @@ module tb_processor;
         .dmem_rdata (dmem_rdata)
     );
 
-    //=========================================================================
     // Clock Generation
-    //=========================================================================
     initial begin
         clk = 0;
         forever #(CLK_PERIOD/2) clk = ~clk;
     end
 
-    //=========================================================================
     // Instruction Memory Read
-    //=========================================================================
     always_comb begin
         if (imem_addr[63:12] == 52'h0) begin
             imem_rdata = imem[imem_addr[11:2]];
@@ -75,9 +62,7 @@ module tb_processor;
         end
     end
 
-    //=========================================================================
     // Data Memory Read/Write
-    //=========================================================================
     // Read (combinational)
     always_comb begin
         if (dmem_addr[63:12] == 52'h1) begin  // DMEM region
@@ -112,9 +97,7 @@ module tb_processor;
         end
     end
 
-    //=========================================================================
     // Test Sequence
-    //=========================================================================
     initial begin
         // Initialize
         test_done = 0;
@@ -160,9 +143,7 @@ module tb_processor;
         $finish;
     end
 
-    //=========================================================================
     // PC Monitor and Loop Detection
-    //=========================================================================
     always_ff @(posedge clk) begin
         if (rst_n) begin
             // Monitor PC for infinite loop detection
@@ -182,13 +163,11 @@ module tb_processor;
 
 
 
-    //=========================================================================
     // Generate Test Report
-    //=========================================================================
     task generate_report();
         logic test_passed;
         logic [63:0] completion_marker;
-        
+
         $display("");
         $display("===========================================");
         $display("Test Results");
@@ -206,12 +185,12 @@ module tb_processor;
         // Check for test.c completion marker (0xDEADBEEF stored to result)
         // The marker is stored at DMEM address 0x1040 (the 'result' variable)
         $display("\n--- test.c Program Verification ---");
-        
+
         // Check memory for 0xDEADBEEF completion marker
         // result variable is at offset 0x40 in DMEM (address 0x1040)
         completion_marker = {dmem[8'h47], dmem[8'h46], dmem[8'h45], dmem[8'h44],
                             dmem[8'h43], dmem[8'h42], dmem[8'h41], dmem[8'h40]};
-        
+
         if (completion_marker == 64'hDEADBEEF || completion_marker == 64'h00000000DEADBEEF) begin
             $display("  [PASS] Completion marker found: 0xDEADBEEF");
             $display("  [INFO] test.c executed successfully to completion!");
@@ -228,16 +207,14 @@ module tb_processor;
                     i, dmem[i+7], dmem[i+6], dmem[i+5], dmem[i+4],
                     dmem[i+3], dmem[i+2], dmem[i+1], dmem[i+0]);
         end
-        
+
         if (test_passed)
             $display("\n*** TEST PASSED ***");
         else
             $display("\n*** TEST FAILED ***");
     endtask
 
-    //=========================================================================
     // Waveform Dump
-    //=========================================================================
     initial begin
         $dumpfile("tb_processor.vcd");
         $dumpvars(0, tb_processor);

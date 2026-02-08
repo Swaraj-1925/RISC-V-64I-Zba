@@ -1,17 +1,14 @@
-//-----------------------------------------------------------------------------
-// Module: riscv_core_top
-// Description: Top-level RV64I-Zba pipelined processor core
-//-----------------------------------------------------------------------------
+// Top-level RV64I-Zba pipelined processor core
 `default_nettype none
 
 module riscv_core_top (
     input  wire         clk,
     input  wire         rst_n,
-    
+
     // Instruction memory interface (read-only)
     output wire [63:0]  imem_addr,
     input  wire [31:0]  imem_rdata,
-    
+
     // Data memory interface (read/write)
     output wire [63:0]  dmem_addr,
     output wire [63:0]  dmem_wdata,
@@ -24,21 +21,18 @@ module riscv_core_top (
     localparam logic [1:0] RESULT_ALU = 2'b00;
     localparam logic [1:0] RESULT_MEM = 2'b01;
     localparam logic [1:0] RESULT_PC4 = 2'b10;
-    
+
     // Local parameters for forwarding
     localparam logic [1:0] FWD_NONE = 2'b00;
     localparam logic [1:0] FWD_WB   = 2'b01;
     localparam logic [1:0] FWD_MEM  = 2'b10;
 
-    //=========================================================================
-    // Pipeline Signals
-    //=========================================================================
-    
+
     // IF Stage signals
     logic [63:0] pc_if;
     logic [63:0] pc_plus4_if;
     logic [31:0] instr_if;
-    
+
     // ID Stage signals
     logic [63:0] pc_id;
     logic [63:0] pc_plus4_id;
@@ -60,7 +54,7 @@ module riscv_core_top (
     logic        alu_src_id;
     logic [2:0]  funct3_id;
     logic        is_word_id;
-    
+
     // EX Stage signals
     logic [63:0] pc_ex;
     logic [63:0] pc_plus4_ex;
@@ -84,7 +78,7 @@ module riscv_core_top (
     logic [63:0] write_data_ex;
     logic [63:0] pc_target_ex;
     logic        pc_src_ex;
-    
+
     // MEM Stage signals
     logic [63:0] pc_plus4_mem;
     logic [63:0] alu_result_mem;
@@ -95,7 +89,7 @@ module riscv_core_top (
     logic        mem_write_mem;
     logic [2:0]  funct3_mem;
     logic [63:0] read_data_mem;
-    
+
     // WB Stage signals
     logic [63:0] pc_plus4_wb;
     logic [63:0] alu_result_wb;
@@ -104,7 +98,7 @@ module riscv_core_top (
     logic        reg_write_wb;
     logic [1:0]  result_src_wb;
     logic [63:0] result_wb;
-    
+
     // Hazard signals
     logic        stall_if;
     logic        stall_id;
@@ -113,10 +107,8 @@ module riscv_core_top (
     logic [1:0]  forward_a_ex;
     logic [1:0]  forward_b_ex;
 
-    //=========================================================================
     // Instruction Fetch Stage
-    //=========================================================================
-    
+
     // Next PC Logic
     riscv_core_next_pc u_next_pc (
         .clk         (clk),
@@ -127,15 +119,13 @@ module riscv_core_top (
         .pc          (pc_if),
         .pc_plus4    (pc_plus4_if)
     );
-    
+
     // Instruction memory interface
     assign imem_addr = pc_if;
     assign instr_if = imem_rdata;
 
-    //=========================================================================
     // IF/ID Pipeline Register
-    //=========================================================================
-    
+
     riscv_core_if_id_reg u_if_id_reg (
         .clk         (clk),
         .rst_n       (rst_n),
@@ -149,16 +139,14 @@ module riscv_core_top (
         .instr_id    (instr_id)
     );
 
-    //=========================================================================
     // Instruction Decode Stage
-    //=========================================================================
-    
+
     // Extract register addresses
     assign rs1_addr_id = instr_id[19:15];
     assign rs2_addr_id = instr_id[24:20];
     assign rd_addr_id  = instr_id[11:7];
     assign funct3_id   = instr_id[14:12];
-    
+
     // Register File
     riscv_core_reg_file u_reg_file (
         .clk      (clk),
@@ -171,7 +159,7 @@ module riscv_core_top (
         .rs1_data (rs1_data_id),
         .rs2_data (rs2_data_id)
     );
-    
+
     // Main Decoder
     riscv_core_main_decoder u_main_decoder (
         .opcode     (instr_id[6:0]),
@@ -187,7 +175,7 @@ module riscv_core_top (
         .is_word    (is_word_id),
         .alu_control(alu_control_id)
     );
-    
+
     // Immediate Extend
     riscv_core_imm_extend u_imm_extend (
         .instr   (instr_id[31:7]),
@@ -195,10 +183,8 @@ module riscv_core_top (
         .imm_ext (imm_ext_id)
     );
 
-    //=========================================================================
     // ID/EX Pipeline Register
-    //=========================================================================
-    
+
     riscv_core_id_ex_reg u_id_ex_reg (
         .clk           (clk),
         .rst_n         (rst_n),
@@ -244,13 +230,11 @@ module riscv_core_top (
         .is_word_ex    (is_word_ex)
     );
 
-    //=========================================================================
     // Execute Stage
-    //=========================================================================
-    
+
     // Forwarding MUXes
     logic [63:0] src_a_fwd, src_b_fwd;
-    
+
     always_comb begin
         case (forward_a_ex)
             FWD_MEM:  src_a_fwd = alu_result_mem;
@@ -258,7 +242,7 @@ module riscv_core_top (
             default:  src_a_fwd = rs1_data_ex;
         endcase
     end
-    
+
     always_comb begin
         case (forward_b_ex)
             FWD_MEM:  src_b_fwd = alu_result_mem;
@@ -266,12 +250,12 @@ module riscv_core_top (
             default:  src_b_fwd = rs2_data_ex;
         endcase
     end
-    
+
     // ALU source B mux (immediate or register)
     logic [63:0] alu_src_b;
     assign alu_src_b = alu_src_ex ? imm_ext_ex : src_b_fwd;
     assign write_data_ex = src_b_fwd;  // For stores
-    
+
     // ALU
     riscv_core_alu u_alu (
         .src_a      (src_a_fwd),
@@ -280,7 +264,7 @@ module riscv_core_top (
         .is_word    (is_word_ex),
         .result     (alu_result_ex)
     );
-    
+
     // Branch Unit
     logic branch_taken;
     riscv_core_branch_unit u_branch_unit (
@@ -289,20 +273,18 @@ module riscv_core_top (
         .funct3      (funct3_ex),
         .branch_taken(branch_taken)
     );
-    
+
     // PC target calculation
     // JAL and Branch: PC + immediate
     // JALR: rs1 + immediate (with bit 0 cleared)
     assign pc_target_ex = (jump_ex && !jal_ex) ? ((src_a_fwd + imm_ext_ex) & ~64'd1) :  // JALR
                                                   (pc_ex + imm_ext_ex);                  // JAL or Branch
-    
+
     // PC source (branch taken or jump)
     assign pc_src_ex = (branch_ex & branch_taken) | jump_ex;
 
-    //=========================================================================
     // EX/MEM Pipeline Register
-    //=========================================================================
-    
+
     riscv_core_ex_mem_reg u_ex_mem_reg (
         .clk            (clk),
         .rst_n          (rst_n),
@@ -324,18 +306,16 @@ module riscv_core_top (
         .mem_write_mem  (mem_write_mem)
     );
 
-    //=========================================================================
     // Memory Stage
-    //=========================================================================
-    
+
     // Data memory interface
     assign dmem_addr = alu_result_mem;
     assign dmem_req = mem_write_mem | (result_src_mem == RESULT_MEM);
-    
+
     // Generate byte write enables based on funct3 and address
     logic [2:0] byte_offset;
     assign byte_offset = alu_result_mem[2:0];
-    
+
     always_comb begin
         dmem_we = 8'b0;
         if (mem_write_mem) begin
@@ -347,10 +327,10 @@ module riscv_core_top (
             endcase
         end
     end
-    
+
     // Align write data based on byte offset
     assign dmem_wdata = write_data_mem << (byte_offset * 8);
-    
+
     // Load extension
     riscv_core_load_extend u_load_extend (
         .rdata     (dmem_rdata),
@@ -359,10 +339,7 @@ module riscv_core_top (
         .rdata_ext (read_data_mem)
     );
 
-    //=========================================================================
     // MEM/WB Pipeline Register
-    //=========================================================================
-    
     riscv_core_mem_wb_reg u_mem_wb_reg (
         .clk            (clk),
         .rst_n          (rst_n),
@@ -380,10 +357,8 @@ module riscv_core_top (
         .result_src_wb  (result_src_wb)
     );
 
-    //=========================================================================
     // Writeback Stage
-    //=========================================================================
-    
+
     always_comb begin
         case (result_src_wb)
             RESULT_MEM: result_wb = read_data_wb;
@@ -392,10 +367,8 @@ module riscv_core_top (
         endcase
     end
 
-    //=========================================================================
     // Hazard Unit
-    //=========================================================================
-    
+
     riscv_core_hazard_unit u_hazard_unit (
         .rs1_addr_id   (rs1_addr_id),
         .rs2_addr_id   (rs2_addr_id),

@@ -1,14 +1,11 @@
-//-----------------------------------------------------------------------------
-// Module: riscv_core_id_ex_reg
-// Description: ID/EX Pipeline Register
-//-----------------------------------------------------------------------------
+// ID/EX Pipeline Register
 `default_nettype none
 
 module riscv_core_id_ex_reg (
     input  wire         clk,
     input  wire         rst_n,
     input  wire         flush,
-    
+
     // ID stage data inputs
     input  wire [63:0]  pc_id,
     input  wire [63:0]  pc_plus4_id,
@@ -19,7 +16,7 @@ module riscv_core_id_ex_reg (
     input  wire [4:0]   rs2_addr_id,
     input  wire [4:0]   rd_addr_id,
     input  wire [2:0]   funct3_id,
-    
+
     // ID stage control inputs
     input  wire         reg_write_id,
     input  wire [1:0]   result_src_id,
@@ -30,7 +27,7 @@ module riscv_core_id_ex_reg (
     input  wire [4:0]   alu_control_id,
     input  wire         alu_src_id,
     input  wire         is_word_id,
-    
+
     // EX stage data outputs
     output logic [63:0] pc_ex,
     output logic [63:0] pc_plus4_ex,
@@ -41,7 +38,7 @@ module riscv_core_id_ex_reg (
     output logic [4:0]  rs2_addr_ex,
     output logic [4:0]  rd_addr_ex,
     output logic [2:0]  funct3_ex,
-    
+
     // EX stage control outputs
     output logic        reg_write_ex,
     output logic [1:0]  result_src_ex,

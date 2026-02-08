@@ -1,13 +1,10 @@
-//-----------------------------------------------------------------------------
-// Module: riscv_core_ex_mem_reg
-// Description: EX/MEM Pipeline Register
-//-----------------------------------------------------------------------------
+// EX/MEM Pipeline Register
 `default_nettype none
 
 module riscv_core_ex_mem_reg (
     input  wire         clk,
     input  wire         rst_n,
-    
+
     // EX stage inputs
     input  wire [63:0]  pc_plus4_ex,
     input  wire [63:0]  alu_result_ex,
@@ -17,7 +14,7 @@ module riscv_core_ex_mem_reg (
     input  wire         reg_write_ex,
     input  wire [1:0]   result_src_ex,
     input  wire         mem_write_ex,
-    
+
     // MEM stage outputs
     output logic [63:0] pc_plus4_mem,
     output logic [63:0] alu_result_mem,

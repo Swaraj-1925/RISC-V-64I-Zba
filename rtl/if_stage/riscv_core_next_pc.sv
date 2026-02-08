@@ -1,7 +1,4 @@
-//-----------------------------------------------------------------------------
-// Module: riscv_core_next_pc
-// Description: Program Counter and Next PC Logic
-//-----------------------------------------------------------------------------
+// Program Counter and Next PC Logic
 `default_nettype none
 
 module riscv_core_next_pc (

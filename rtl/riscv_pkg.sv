@@ -1,18 +1,11 @@
-//-----------------------------------------------------------------------------
-// Package: riscv_pkg
-// Description: Constants, types, and parameters for RV64I-Zba processor
-//-----------------------------------------------------------------------------
+// Constants, types, and parameters for RV64I-Zba processor
 package riscv_pkg;
 
-    //=========================================================================
     // Data Width Parameters
-    //=========================================================================
     parameter int XLEN = 64;          // Register width
     parameter int ILEN = 32;          // Instruction width
 
-    //=========================================================================
     // Opcodes (7-bit)
-    //=========================================================================
     typedef enum logic [6:0] {
         OP_LOAD     = 7'b0000011,  // Load instructions
         OP_STORE    = 7'b0100011,  // Store instructions
@@ -27,9 +20,7 @@ package riscv_pkg;
         OP_AUIPC    = 7'b0010111   // AUIPC
     } opcode_e;
 
-    //=========================================================================
     // Funct3 Values
-    //=========================================================================
     // ALU Operations
     parameter logic [2:0] FUNCT3_ADD_SUB = 3'b000;
     parameter logic [2:0] FUNCT3_SLL     = 3'b001;
@@ -62,18 +53,14 @@ package riscv_pkg;
     parameter logic [2:0] FUNCT3_HALFU = 3'b101;  // LHU
     parameter logic [2:0] FUNCT3_WORDU = 3'b110;  // LWU
 
-    //=========================================================================
     // Funct7 Values
-    //=========================================================================
     parameter logic [6:0] FUNCT7_NORMAL = 7'b0000000;  // Normal operation
     parameter logic [6:0] FUNCT7_ALT    = 7'b0100000;  // SUB, SRA
     parameter logic [6:0] FUNCT7_ZBA    = 7'b0010000;  // Zba sh*add
     parameter logic [6:0] FUNCT7_ADDUW  = 7'b0000100;  // add.uw
     parameter logic [6:0] FUNCT7_SLLIUW = 7'b0000100;  // slli.uw (bit 5 = 1)
 
-    //=========================================================================
     // ALU Control Signals
-    //=========================================================================
     typedef enum logic [4:0] {
         ALU_ADD      = 5'b00000,
         ALU_SUB      = 5'b00001,
@@ -96,9 +83,7 @@ package riscv_pkg;
         ALU_SLLIUW   = 5'b11000
     } alu_op_e;
 
-    //=========================================================================
     // Immediate Source Types
-    //=========================================================================
     typedef enum logic [2:0] {
         IMM_I = 3'b000,  // I-type
         IMM_S = 3'b001,  // S-type
@@ -107,18 +92,14 @@ package riscv_pkg;
         IMM_U = 3'b100   // U-type
     } imm_src_e;
 
-    //=========================================================================
     // Result Source (Writeback MUX)
-    //=========================================================================
     typedef enum logic [1:0] {
         RESULT_ALU  = 2'b00,  // ALU result
         RESULT_MEM  = 2'b01,  // Memory load
         RESULT_PC4  = 2'b10   // PC + 4 (for JAL/JALR)
     } result_src_e;
 
-    //=========================================================================
     // Forwarding MUX Select
-    //=========================================================================
     typedef enum logic [1:0] {
         FWD_NONE   = 2'b00,  // No forwarding
         FWD_WB     = 2'b01,  // Forward from WB stage

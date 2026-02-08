@@ -1,0 +1,66 @@
+Build Commands for RV64I-Zba Processor
+=============================================================================
+Toolchain: RISC-V GNU Toolchain (riscv64-unknown-elf-*)
+Target ISA: RV64I with Zba extension (rv64i_zba)
+ABI: LP64 (64-bit integers and pointers)
+
+These are the step-by-step commands used in the 'build_test.sh' script to
+generate the simulation files.
+
+=============================================================================
+1. Compile C Code to Assembly
+=============================================================================
+# Compiles test.c into RISC-V assembly (test.s).
+# -march=rv64i_zba : Enables Zba extension support.
+# -O2              : Optimization level 2 (ensures clean instruction generation).
+# -S               : Output assembly file instead of object file.
+
+riscv64-unknown-elf-gcc -march=rv64i_zba -mabi=lp64 -O2 -S test.c -o test.s
+
+=============================================================================
+2. Assemble Code
+=============================================================================
+# Assemble the C program assembly (test.s) and startup code (start.s)
+# into object files (.o).
+
+riscv64-unknown-elf-as -march=rv64i_zba -o start.o start.s
+riscv64-unknown-elf-as -march=rv64i_zba -o test.o test.s
+
+=============================================================================
+3. Link Object Files
+=============================================================================
+# Link object files using the custom linker script (linker.ld) to create
+# the final Executable and Linkable Format (ELF) file.
+
+riscv64-unknown-elf-ld -T linker.ld -o test.elf start.o test.o
+
+=============================================================================
+4. Generate Disassembly (For Verification)
+=============================================================================
+# Creates a readable text file showing the machine code instructions.
+# Useful for verifying that Zba instructions (sh1add, etc.) were generated.
+
+riscv64-unknown-elf-objdump -d test.elf > test.dis
+
+=============================================================================
+5. Extract Binary Data
+=============================================================================
+# Extracts the raw binary data from the .text (instruction) and .data sections.
+
+riscv64-unknown-elf-objcopy -O binary --only-section=.text test.elf text.bin
+riscv64-unknown-elf-objcopy -O binary --only-section=.data test.elf data.bin
+
+=============================================================================
+6. Format Hex Files for Verilog Simulation
+=============================================================================
+# The Verilog testbench uses $readmemh which requires specific hex formatting.
+
+# A. Instruction Memory (imem.hex)
+# Format: 32-bit hex words, one per line (e.g., 00002137)
+echo "@00000000" > imem.hex
+od -An -tx4 -w4 text.bin | tr -d ' ' | grep -v '^$' >> imem.hex
+
+# B. Data Memory (dmem.hex)
+# Format: 8-bit hex bytes, space separated (e.g., 0a 00 ...)
+echo "@00000000" > dmem.hex
+od -An -tx1 -w16 data.bin | sed 's/  */ /g' | sed 's/^ //' >> dmem.hex
